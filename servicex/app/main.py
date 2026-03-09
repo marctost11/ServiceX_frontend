@@ -25,6 +25,8 @@
 # CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+import os
+from pathlib import Path
 from typing import Optional
 
 import rich
@@ -109,6 +111,51 @@ def _display_results(out_dict):
     console.print(f"\n[bold blue]Total files delivered: {total_files}[/bold blue]\n")
 
 
+def _populate_ff_directory(
+    results,
+    ff_directory: str,
+    version_string: Optional[str],
+    cache_dir: Optional[str],
+    config_path: Optional[str],
+):
+    """Create FFdirectory/{version}/ and populate it with per-sample symlinks."""
+    from servicex.catalog import Catalog
+    from servicex.configuration import Configuration
+
+    if cache_dir:
+        cache_path = cache_dir
+    else:
+        config = Configuration.read(config_path)
+        cache_path = config.cache_path
+
+    catalog = Catalog(Path(cache_path))
+    console = rich.get_console()
+
+    for sample_name in results:
+        try:
+            record = catalog[sample_name].get_version(version_string)
+        except StopIteration:
+            console.print(
+                f"[yellow]Warning:[/yellow] No catalog entry found for sample "
+                f"'{sample_name}' (version={version_string!r}), skipping."
+            )
+            continue
+
+        version_folder = version_string
+        target_dir = Path(ff_directory) / version_folder
+        target_dir.mkdir(parents=True, exist_ok=True)
+
+        link_path = target_dir / sample_name
+        if link_path.exists() or link_path.is_symlink():
+            console.print(
+                f"[yellow]Warning:[/yellow] Overwriting existing symlink at {link_path}."
+            )
+            link_path.unlink()
+
+        os.symlink(record.data_dir, link_path)
+        console.print(f"[green]Linked[/green] {link_path} → {record.data_dir}")
+
+
 version_opt = typer.Option(None, "--version", callback=show_version, is_eager=True)
 
 
@@ -133,6 +180,14 @@ def deliver(
         "--version",
         help="Version string to record with the transform",
     ),
+    ff_directory: Optional[str] = typer.Option(
+        None,
+        "--FFdirectory",
+        help=(
+            "If set, create this directory (if needed) and populate it with "
+            "per-sample symlinks organised under a version-named subdirectory."
+        ),
+    ),
 ):
     """
     Deliver a file to the ServiceX cache.
@@ -149,6 +204,15 @@ def deliver(
     )
     if not hide_results:
         _display_results(results)
+
+    if ff_directory:
+        if not version_string:
+            rich.get_console().print(
+                "[bold red]Error:[/bold red] --FFdirectory requires --version to be set. "
+                "Please re-run with a version string, e.g. --version 'fastest_frames_in_the_west'."
+            )
+            raise typer.Exit(code=1)
+        _populate_ff_directory(results, ff_directory, version_string, cache_dir, config_path)
 
 
 if __name__ == "__main__":
