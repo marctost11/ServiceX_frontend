@@ -110,7 +110,7 @@ def _display_results(out_dict):
     console.print(table)
     console.print(f"\n[bold blue]Total files delivered: {total_files}[/bold blue]\n")
 
-
+# Adding new functionality, making a directory make FF use easir.
 def _populate_ff_directory(
     results,
     ff_directory: str,

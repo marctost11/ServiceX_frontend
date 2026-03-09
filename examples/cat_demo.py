@@ -5,7 +5,7 @@ from rich.table import Table
 
 from servicex.catalog import Catalog
 
-cat = Catalog(Path("/Users/bengal1/dev/IRIS-HEP/ServiceX_Client/cache-dir"))
+cat = Catalog(Path("/data/tost/sx_playground"))
 table = Table(title="Catalog")
 table.add_column("Sample Name", style="cyan")
 for sample in cat.samples:
