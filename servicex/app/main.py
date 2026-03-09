@@ -131,6 +131,9 @@ def _populate_ff_directory(
     catalog = Catalog(Path(cache_path))
     console = rich.get_console()
 
+    target_dir = Path(ff_directory) / version_string
+    is_new_version = not target_dir.exists()
+
     for sample_name in results:
         try:
             record = catalog[sample_name].get_version(version_string)
@@ -141,8 +144,6 @@ def _populate_ff_directory(
             )
             continue
 
-        version_folder = version_string
-        target_dir = Path(ff_directory) / version_folder
         target_dir.mkdir(parents=True, exist_ok=True)
 
         link_path = target_dir / sample_name
@@ -155,6 +156,16 @@ def _populate_ff_directory(
         os.symlink(record.data_dir, link_path)
         console.print(f"[green]Linked[/green] {link_path} → {record.data_dir}")
 
+    if is_new_version:
+        readme_path = target_dir / "ff_help.txt"
+        # Write all lines at once to avoid overwriting
+        lines = [
+            "Hello intrepid ServiceX/FastFrames user! Once you have set up fastframes (including the envorinment), please copy/paste the following command in the fastframes directory to create all necesary metadata files for your newly-created input directory. Enjoy the histograms!",
+            "",
+            f"python fastframes/python/produce_metadata_files.py --root_files_folder {target_dir}",
+            "",
+        ]
+        readme_path.write_text("\n".join(lines))
 
 version_opt = typer.Option(None, "--version", callback=show_version, is_eager=True)
 
