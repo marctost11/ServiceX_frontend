@@ -17,9 +17,15 @@ Query: &my_query !UprootRaw |
   ]
 
 Sample:
-  - Name: zjets_1
-    Dataset: !Rucio user.mtost:user.mtost.700792.Sh.DAOD_PHYS.e8527_e7400_s3681_r13144_r13146_p6490.Feb5_zjets_tautau
+  - Name: singletop
+    Dataset: !Rucio user.mtost:user.mtost.700604.Sh_2212_lvvv.DAOD_PHYS.e8433_s3681_r13144_r13146_p6490.Jul2_final_submit
     Query: *my_query
-  - Name: zjets_2
-    Dataset: !Rucio user.mtost:user.mtost.700793.Sh.DAOD_PHYS.e8527_e7400_s3681_r13144_r13146_p6490.Feb5_zjets_tautau
-    Query: *my_query
+  # - Name: zjets_3
+  #   Dataset: !Rucio user.mtost:user.mtost.700794.Sh.DAOD_PHYS.e8527_e7400_s3681_r13167_r13146_p6490.Feb5_zjets_tautau
+  #   Query: *my_query
+  # - Name: zjets_1
+  #   Dataset: !Rucio user.mtost:user.mtost.700792.Sh.DAOD_PHYS.e8527_e7400_s3681_r13144_r13146_p6490.Feb5_zjets_tautau
+  #   Query: *my_query
+  # - Name: zjets_2
+  #   Dataset: !Rucio user.mtost:user.mtost.700793.Sh.DAOD_PHYS.e8527_e7400_s3681_r13144_r13146_p6490.Feb5_zjets_tautau
+  #   Query: *my_query
